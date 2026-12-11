@@ -800,7 +800,7 @@ pub(crate) async fn ytdlp_update_status_in(
     let latest = latest_ytdlp_tag(src).await?;
     let update_available = current
         .as_deref()
-        .map_or(true, |c| is_newer_ytdlp(&latest, c));
+        .is_none_or(|c| is_newer_ytdlp(&latest, c));
     Ok(YtdlpUpdateStatus {
         current,
         latest,

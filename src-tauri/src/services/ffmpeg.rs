@@ -338,8 +338,10 @@ fn build_waveform_args(input: &Path, samples: u32) -> Vec<String> {
 /// Convert raw f32le bytes to absolute amplitudes normalized to 0..=1.
 fn normalize_waveform(raw: &[u8]) -> Vec<f32> {
     let samples: Vec<f32> = raw
-        .chunks_exact(4)
-        .map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]]).abs())
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .map(|c| f32::from_le_bytes(*c).abs())
         .map(|s| if s.is_finite() { s } else { 0.0 })
         .collect();
     let max = samples.iter().copied().fold(0.0f32, f32::max);
