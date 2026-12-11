@@ -6,9 +6,9 @@ authors = ["BankkRoll <https://github.com/BankkRoll>"]
 license = "MIT"
 repository = "https://github.com/BankkRoll/clipy"
 edition = "2021"
-# Uses std APIs stabilized in 1.80 (LazyLock, etc.). Tauri 2 itself requires a
-# recent toolchain, so 1.80 is a safe, accurate floor.
-rust-version = "1.80"
+# Floor set by dependencies: tauri 2.13 needs 1.92 (zip 9 and rusqlite 0.44
+# need 1.89).
+rust-version = "1.92"
 
 [lib]
 name = "clipy_lib"
@@ -33,7 +33,7 @@ serde_json = "1"
 tokio = { version = "1", features = ["full"] }
 
 # Database
-rusqlite = { version = "0.31", features = ["bundled"] }
+rusqlite = { version = "0.44", features = ["bundled", "fallible_uint"] }
 
 # Logging
 tracing = "0.1"
@@ -56,7 +56,7 @@ hex = "0.4"
 reqwest = { version = "0.12", features = ["json", "stream"] }
 futures-util = "0.3"
 tempfile = "3"
-zip = "2"
+zip = "9.0.5"
 opener = "0.7"
 # Archive extraction for ffmpeg builds (tar.xz on Linux; also used in tests on
 # every platform).
@@ -80,7 +80,6 @@ winapi = { version = "0.3", features = ["winuser", "shellapi"] }
 # `test` exposes tauri::test::{mock_app, mock_builder} (MockRuntime) so path,
 # tray and command code can run without a real webview.
 tauri = { version = "2", features = ["tray-icon", "image-png", "protocol-asset", "test"] }
-filetime = "0.2"
 # test-util enables tokio::time::pause() for timeout-path tests.
 tokio = { version = "1", features = ["full", "test-util"] }
 

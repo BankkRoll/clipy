@@ -415,7 +415,11 @@ pub(crate) fn extract_zip(
         if !entry.is_file() || entry.is_symlink() {
             continue;
         }
-        let Some(name) = select(entry.name()) else {
+        let entry_name = entry
+            .name()
+            .map_err(|e| ClipyError::Other(format!("Invalid zip entry name: {}", e)))?
+            .into_owned();
+        let Some(name) = select(&entry_name) else {
             continue;
         };
         written.push(write_entry(&mut entry, dest_dir, &name)?);
@@ -796,7 +800,7 @@ pub(crate) async fn ytdlp_update_status_in(
     let latest = latest_ytdlp_tag(src).await?;
     let update_available = current
         .as_deref()
-        .map_or(true, |c| is_newer_ytdlp(&latest, c));
+        .is_none_or(|c| is_newer_ytdlp(&latest, c));
     Ok(YtdlpUpdateStatus {
         current,
         latest,
