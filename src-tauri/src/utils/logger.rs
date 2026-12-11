@@ -230,9 +230,17 @@ pub fn redact_url(raw: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use filetime::{set_file_mtime, FileTime};
 
     const DAY: u64 = 86_400;
+
+    fn set_mtime(path: &Path, t: SystemTime) {
+        std::fs::File::options()
+            .write(true)
+            .open(path)
+            .unwrap()
+            .set_modified(t)
+            .unwrap();
+    }
 
     fn at(date: &str) -> SystemTime {
         parse_log_date(date).unwrap()
@@ -299,16 +307,14 @@ mod tests {
             std::fs::write(dir.join(name), b"x").unwrap();
         }
         let now = at("2024-01-10");
-        set_file_mtime(
-            dir.join("clipy.log.nodate"),
-            FileTime::from_system_time(now - Duration::from_secs(30 * DAY)),
-        )
-        .unwrap();
-        set_file_mtime(
-            dir.join("clipy.log.fresh-nodate"),
-            FileTime::from_system_time(now - Duration::from_secs(DAY)),
-        )
-        .unwrap();
+        set_mtime(
+            &dir.join("clipy.log.nodate"),
+            now - Duration::from_secs(30 * DAY),
+        );
+        set_mtime(
+            &dir.join("clipy.log.fresh-nodate"),
+            now - Duration::from_secs(DAY),
+        );
 
         let removed = prune_old_logs(dir, Duration::from_secs(7 * DAY), now);
         assert_eq!(removed, 3);

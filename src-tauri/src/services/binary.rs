@@ -415,7 +415,11 @@ pub(crate) fn extract_zip(
         if !entry.is_file() || entry.is_symlink() {
             continue;
         }
-        let Some(name) = select(entry.name()) else {
+        let entry_name = entry
+            .name()
+            .map_err(|e| ClipyError::Other(format!("Invalid zip entry name: {}", e)))?
+            .into_owned();
+        let Some(name) = select(&entry_name) else {
             continue;
         };
         written.push(write_entry(&mut entry, dest_dir, &name)?);

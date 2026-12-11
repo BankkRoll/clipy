@@ -271,7 +271,6 @@ pub fn unique_temp_path_in(temp_dir: &Path, extension: &str) -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use filetime::{set_file_mtime, FileTime};
 
     fn write(path: &Path, len: usize) {
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -280,7 +279,12 @@ mod tests {
 
     fn age(path: &Path, days: u64) {
         let t = SystemTime::now() - Duration::from_secs(days * 86_400);
-        set_file_mtime(path, FileTime::from_system_time(t)).unwrap();
+        std::fs::File::options()
+            .write(true)
+            .open(path)
+            .unwrap()
+            .set_modified(t)
+            .unwrap();
     }
 
     #[tokio::test]
