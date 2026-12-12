@@ -6,6 +6,18 @@ All notable changes to Clipy are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.0.3] - 2026-12-12
+
+### Security
+
+- Updated bundled Rust and JavaScript dependencies to clear every open security
+  advisory, including the zip, rustls, cookie, undici, cross-spawn, vite and
+  minimatch advisories.
+
+### Changed
+
+- Dependency updates across the app and its build tooling.
+
 ## [2.0.2] - 2026-10-08
 
 ### Fixed
